@@ -11,64 +11,42 @@ from sklearn.preprocessing import OneHotEncoder, MinMaxScaler
 
 def preprocessing(df):
 
-    # =====================================================
-    # Step 1: Remove duplicates
-    # =====================================================
-    df = df.drop_duplicates().copy()
+    df = df.drop_duplicates()
 
-    # =====================================================
-    # Step 2: Separate features and target
-    # =====================================================
-    X = df.drop(columns=["loan_status"])
+    X = df.drop("loan_status", axis=1)
     y = df["loan_status"]
 
-    # =====================================================
-    # Step 3: Identify column types
-    # =====================================================
+    # identify columns
     categorical_columns = X.select_dtypes(
-        include=["object", "category"]
+        include=["object"]
     ).columns
 
     numerical_columns = X.select_dtypes(
-        include=["int64", "float64", "int32", "float32"]
+        include=["int64", "float64"]
     ).columns
 
-    # =====================================================
-    # Step 4: Numerical pipeline
-    # =====================================================
-    numerical_pipeline = Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", MinMaxScaler())
-        ]
-    )
+    # numerical pipeline
+    numerical_pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", MinMaxScaler())
+    ])
 
-    # =====================================================
-    # Step 5: Categorical pipeline
-    # =====================================================
-    categorical_pipeline = Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("encoder", OneHotEncoder(
-                handle_unknown="ignore",
-                sparse_output=False
-            ))
-        ]
-    )
+    # categorical pipeline
+    categorical_pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="most_frequent")),
+        ("encoder", OneHotEncoder(
+            handle_unknown="ignore",
+            sparse_output=False
+        ))
+    ])
 
-    # =====================================================
-    # Step 6: Column Transformer
-    # =====================================================
-    preprocessor = ColumnTransformer(
-        transformers=[
-            ("numerical", numerical_pipeline, numerical_columns),
-            ("categorical", categorical_pipeline, categorical_columns)
-        ]
-    )
+    # preprocessor
+    preprocessor = ColumnTransformer([
+        ("num", numerical_pipeline, numerical_columns),
+        ("cat", categorical_pipeline, categorical_columns)
+    ])
 
-    # =====================================================
-    # Step 7: Train-test split
-    # =====================================================
+    # split
     X_train, X_test, y_train, y_test = train_test_split(
         X,
         y,
@@ -77,14 +55,8 @@ def preprocessing(df):
         stratify=y
     )
 
-    # =====================================================
-    # Step 8: Fit preprocessing only on training data
-    # =====================================================
+    # preprocessing
     X_train = preprocessor.fit_transform(X_train)
-
-    # =====================================================
-    # Step 9: Transform test data
-    # =====================================================
     X_test = preprocessor.transform(X_test)
 
-    return X_train, X_test, y_train, y_test
+    return X_train, X_test, y_train, y_test, preprocessor

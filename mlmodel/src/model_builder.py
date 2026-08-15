@@ -9,7 +9,7 @@ def model_builder(X_train, y_train):
         X_train=X_train,
         y_train=y_train,
         task="classification",
-        time_budget=300,
+        time_budget=10,
         metric="accuracy"
     )
 
