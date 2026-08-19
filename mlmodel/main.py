@@ -10,10 +10,10 @@ def main():
     # Load data
     df = load_data()
     print("Dataset Shape:", df.shape)
-    
+
 
     # Preprocess data
-    X_train, X_test, y_train, y_test, preprocessor = preprocessing(df)
+    X_train, X_test, y_train, y_test,preprocessor = preprocessing(df)
 
     # Train model
     automl = model_builder(X_train, y_train)
@@ -29,5 +29,4 @@ def main():
     evaluate_model(y_test, y_pred)
 
 
-if __name__ == "__main__":
-    main()
+main()
